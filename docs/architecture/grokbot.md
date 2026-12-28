@@ -7,6 +7,7 @@ Ideas collected for Cursor agents. Do not implement from this file unless explic
 - [ ] Technologies for creating underground regions
 - [ ] Visibility system: **stack stealth vs detection** — design [`play/designer/stack-visibility.md`](../../play/designer/stack-visibility.md); wishlist + load conservation in [`play/designer/engine-wishlist.md`](../../play/designer/engine-wishlist.md). Still open: planet/region/resource **map** blur (home-system-only galaxy), stealth/detection catalog on campaign modules, settlement aggregate reporting.
 - [ ] Press releases to Discord: publish game press releases to a Discord channel.
+- [ ] Asteroid mining, refining & engineering materials (Elite Dangerous inspiration): ring/belt types and reserve tiers, four extraction methods (laser, abrasion, sub-surface, deep core), prospector/collector/refinery chain, dual resource classes (market commodities + G1–G4 raw engineering materials in 7 tradable groups), engineer blueprints/experimental effects, in-flight synthesis, and raw material trading — full reference tables in [`elite-dangerous-mining-inspiration.md`](./elite-dangerous-mining-inspiration.md).
 
 ## Done
 
