@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 param(
 	[Parameter(Mandatory = $true)][string]$Run,
-	[int]$FromFaction = 4,
+	[int]$FromFaction = 6,
 	[int]$ToFaction = 11,
 	[switch]$DryRun,
 	[switch]$RepairOnly,
@@ -30,7 +30,10 @@ elseif ($MilitaryOnly) {
 	if ($script:StoryFactionIds.Count -eq 0) { throw "No military factions found under run $Run" }
 }
 else {
-	for ($i = $FromFaction; $i -le $ToFaction; $i++) { $script:StoryFactionIds += $i }
+	for ($i = $FromFaction; $i -le $ToFaction; $i++) {
+		if ($script:HumanLedFactionIds -contains $i) { continue }
+		$script:StoryFactionIds += $i
+	}
 }
 if ($OnlyFaction.Count -gt 0) {
 	$script:StoryFactionIds = @($script:StoryFactionIds | Where-Object { $OnlyFaction -contains $_ })

@@ -1,4 +1,5 @@
 using System.CommandLine;
+using SpaceAge.PlayerAgent.Configuration;
 using SpaceAge.PlayerAgent.Inference;
 using SpaceAge.PlayerAgent.Paths;
 using SpaceAge.PlayerAgent.Rag;
@@ -70,6 +71,12 @@ internal static class IngestRunCommand
                     Console.WriteLine($"=== Faction {factionId} ===");
                     Console.WriteLine($"Folder:           {factionDir}");
                     Console.WriteLine($"Index:            {sqlitePath}");
+
+                    if (CampaignSeats.IsHumanLed(factionId))
+                    {
+                        Console.WriteLine("Skipped:          human-led seat.");
+                        continue;
+                    }
 
                     if (!Directory.Exists(factionDir))
                     {

@@ -4,13 +4,13 @@
   Turn pipeline for AI economic seats: story, knowledge, RAG ingest, orders (local Ollama).
 
 .DESCRIPTION
-  Excludes human seats (default 2, 3). Use -OnlyFaction to limit (e.g. 5, 11 after F8 is done).
+  Excludes human-led seats (default 2–5: Northwind, Greenwell, Rivermark, Sundock). Use -OnlyFaction to limit AI seats.
 #>
 [CmdletBinding()]
 param(
 	[Parameter(Mandatory = $true)][string]$Run,
 	[ValidateSet('test', 'campaign')][string]$Mode = 'campaign',
-	[int[]]$ExcludeFaction = @(2, 3),
+	[int[]]$ExcludeFaction,
 	[int[]]$OnlyFaction = @(),
 	[int]$FromFaction = 2,
 	[int]$ToFaction = 11,
@@ -27,6 +27,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '_common.ps1')
+if (-not $PSBoundParameters.ContainsKey('ExcludeFaction')) {
+	$ExcludeFaction = @($script:HumanLedFactionIds)
+}
 Initialize-PlayRunLog -RunId $Run -LogFileName $LogFileName
 
 $factionIds = Get-EconomicFactionIds -RunId $Run -ExcludeFaction $ExcludeFaction -FromFaction $FromFaction -ToFaction $ToFaction

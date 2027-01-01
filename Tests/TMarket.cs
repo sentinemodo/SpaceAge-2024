@@ -1606,6 +1606,30 @@ namespace UnitTests
 		}
 
 		[Test]
+		public void Parse_CreateGiveContract_ItemsReward()
+		{
+			List<string> commands = new List<string>
+			{
+				"#faction 1",
+				"CONTRACT CT0040 R00002 GIVE 1 inftry TO 000001 REWARD items 10 terran 20 food",
+				"#end"
+			};
+			OrdersReader reader = new OrdersReader(this.game);
+			reader.AssignOrders(commands);
+
+			ContractOrder create = (ContractOrder)Faction.All["1"].Orders[0];
+			Assert.That(create.ContractName, Is.EqualTo("CT0040"));
+			Assert.That(create.RewardItems.Count, Is.EqualTo(2));
+			Assert.That(create.RewardItems[ItemType.All["terran"]].Quantity, Is.EqualTo(10));
+			Assert.That(create.RewardItems[ItemType.All["food"]].Quantity, Is.EqualTo(20));
+
+			create.Execute(1);
+			Contract contract = Contract.All["CT0040"];
+			Assert.That(contract.RewardItems[ItemType.All["terran"]].Quantity, Is.EqualTo(10));
+			Assert.That(contract.RewardItems[ItemType.All["food"]].Quantity, Is.EqualTo(20));
+		}
+
+		[Test]
 		public void Parse_RejectsUnknownLocation()
 		{
 			List<string> commands = new List<string>

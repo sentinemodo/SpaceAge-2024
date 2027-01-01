@@ -2,6 +2,8 @@
 
 Read this file plus your seat `persona.md` and `play/player/rules.md`.
 
+Human-led seats (`## Operator: human` in `persona.md`, factions **2–5** by default) are out of scope for automated story/order pipelines unless the GM overrides `-ExcludeFaction`.
+
 ## Story files
 
 - Per-turn stories: `story.<factionId>.<turn>.md` (e.g. `story.9.2.md`).
@@ -20,3 +22,7 @@ Read this file plus your seat `persona.md` and `play/player/rules.md`.
 
 - Update `knowledge.md` after each report (`draft-knowledge`).
 - Military seats: copy **Observed enemy units** from the Battles report into knowledge for next-turn planning.
+
+## Shared calculations
+
+Any seat may read [calculations.md](calculations.md) and the files it lists. Use them when a contract is a module delivery. Do not copy another faction’s report into those files.

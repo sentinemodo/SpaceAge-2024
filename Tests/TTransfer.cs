@@ -331,5 +331,31 @@ namespace UnitTests
 			Assert.That(Contract.All.Count, Is.EqualTo(0));
 			Assert.That(player.TechnologiesToShow.Contains("rckter"), Is.True);
 		}
+
+		[Test]
+		public void Execute_TransferToFaction_AwardsItemsToGiverStack()
+		{
+			Region region = Region.All["R00002"];
+			Faction player = this.game.Factions["2"];
+			Faction npc = this.game.Factions["1"];
+			ModuleStack source = new ModuleStack(region, player, ModuleType.All["inftry"], "ctitm");
+			source.AddModule();
+			GiveModuleTrigger trigger = new GiveModuleTrigger(
+				1,
+				ModuleType.All["inftry"],
+				ModuleStack.All["000001"]);
+			Contract contract = new Contract("CT9002", region, npc, trigger);
+			contract.RewardItems = new ItemStacks();
+			contract.RewardItems.Add(new ItemStack(ItemType.All["terran"], 10));
+
+			TransferOrder order = new TransferOrder(source, null, ModuleType.All["inftry"], 1, 0);
+			order.ReceiverFaction = npc;
+			order.Execute(1);
+			Contract.All.Evaluate(1);
+
+			Assert.That(Contract.All.Count, Is.EqualTo(0));
+			Assert.That(source.ItemStacks.ContainsKey(ItemType.All["terran"]), Is.True);
+			Assert.That(source.ItemStacks[ItemType.All["terran"]].Quantity, Is.EqualTo(10));
+		}
 	}
 }

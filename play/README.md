@@ -159,7 +159,7 @@ dotnet run --project tools/player-agent/PlayerAgent.csproj -- `
   audit-isolation --mode campaign --run smoke-test
 ```
 
-`draft-run` audits shared and faction indexes first (no cross-seat report leakage), then drafts factions 2–11 sequentially against one Ollama host. Results append to `play/runs/<id>/gm/isolation-audit.md`. Remote batches require `PLAYER_AGENT_BUDGET_USD` and auto-track usage under `tools/player-agent/.data/usage/`; cost notes land in `play/runs/<id>/gm/llm-usage.md` ([Phases 7–8](../docs/architecture/delivery/local-player-agent.md)).
+`draft-run` audits shared and faction indexes first (no cross-seat report leakage), then drafts AI seats **6–11** sequentially (skips human-led **2–5**; see `$HumanLedFactionIds` in `play/_common.ps1`) against one Ollama host. Results append to `play/runs/<id>/gm/isolation-audit.md`. Remote batches require `PLAYER_AGENT_BUDGET_USD` and auto-track usage under `tools/player-agent/.data/usage/`; cost notes land in `play/runs/<id>/gm/llm-usage.md` ([Phases 7–8](../docs/architecture/delivery/local-player-agent.md)).
 
 ## GM operations
 

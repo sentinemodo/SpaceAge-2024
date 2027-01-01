@@ -33,7 +33,7 @@ Legacy Alderson design text: [`docs/legacy/alderson/`](../docs/legacy/alderson/)
 | `diagrams/` | Pointers; Mermaid lives in the docs above |
 | `docs-index.md` | Canonical URLs, versions, date retrieved |
 | `adr/` | Architecture Decision Records |
-| `delivery/` | Branching, environments, versioning, CI entrypoints; SampleGame turn 4 checklist [`delivery/samplegame-turn4.md`](delivery/samplegame-turn4.md); campaign play plan [`delivery/campaign-play.md`](delivery/campaign-play.md); **local player-agent LLM** [`delivery/local-player-agent.md`](delivery/local-player-agent.md); public lobby plan [`delivery/website.md`](delivery/website.md) (Phase 4 `/eta` + `/battle`); lobby scenario seed [`delivery/website-scenarios.md`](delivery/website-scenarios.md) |
+| `delivery/` | Branching, environments, versioning, CI entrypoints; grouped backlog [`delivery/implementation-roadmap.md`](delivery/implementation-roadmap.md); SampleGame turn 4 checklist [`delivery/samplegame-turn4.md`](delivery/samplegame-turn4.md); campaign play plan [`delivery/campaign-play.md`](delivery/campaign-play.md); **local player-agent LLM** [`delivery/local-player-agent.md`](delivery/local-player-agent.md); public lobby plan [`delivery/website.md`](delivery/website.md) (Phase 4 `/eta` + `/battle`); lobby scenario seed [`delivery/website-scenarios.md`](delivery/website-scenarios.md) |
 | `future-work.md` | Deferred modernization backlog (ADR-gated) |
 
 There is no `cybersecurity/` package yet; add it only if a security review is commissioned.
