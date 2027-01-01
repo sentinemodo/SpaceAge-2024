@@ -124,6 +124,12 @@ internal static class DraftRunCommand
                     Console.WriteLine($"=== Faction {factionId} ===");
                     Console.WriteLine($"Folder:           {factionDir}");
 
+                    if (CampaignSeats.IsHumanLed(factionId))
+                    {
+                        Console.WriteLine("Skipped:          human-led seat.");
+                        continue;
+                    }
+
                     if (!Directory.Exists(factionDir))
                     {
                         failures.Add((factionId, $"Faction folder not found: {factionDir}"));

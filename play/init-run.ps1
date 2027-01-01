@@ -69,6 +69,16 @@ function Get-PersonaMarkdown {
 	)
 	$meta = $FactionMeta[$Id]
 	$means = $PreferenceMeans[$Preference]
+	$operatorBlock = ''
+	if ($script:HumanLedFactionIds -contains $Id) {
+		$operatorBlock = @"
+
+## Operator: human
+
+This seat is human-led. GM automation must not draft stories or orders for faction $Id unless explicitly overridden.
+
+"@
+	}
 	return @"
 # $($meta.Name) (faction $Id)
 
@@ -76,7 +86,7 @@ You are the charter board of **$($meta.Name)**, Interest $Id.
 Home: **$($meta.World)** in **$($meta.System)** (Helios factions 2-6, Fomal factions 7-11).
 United Star Nations is faction 1. Arbor First is 12 (Arbor). HCS is 13 (Anvil).
 Fauna factions 14-17 (wildlife per planet) are NPC; they file no ``order.*``. Fauna use **hostile** default stances and **attack armed intruders on contact** (Arbor **14**, Anvil **15**, Haven **16**, Graph **17**). Rumors or settlement adjacency count as contact; ``DECLARE FACTION <id> ENEMY`` lets your units fire back without waiting for fauna to strike first.
-
+$operatorBlock
 ## Credentials
 
 - Faction id: ``$Id``

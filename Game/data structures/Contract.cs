@@ -15,6 +15,7 @@ namespace SpaceAge
 		public IContractTrigger Trigger { get; set; }
 		public Technology RewardTechnology { get; set; }
 		public ModuleStack RewardStack { get; set; }
+		public ItemStacks RewardItems { get; set; }
 		public int RewardCash { get; set; }
 		public string Title { get; set; }
 		public string Flavour { get; set; }
@@ -65,6 +66,14 @@ namespace SpaceAge
 			this.RewardStack = rewardStack;
 		}
 
+		public Contract(string name, Region location, Faction issuer, IContractTrigger trigger)
+			: this(name)
+		{
+			this.Location = location;
+			this.Issuer = issuer;
+			this.Trigger = trigger;
+		}
+
 		public static Contract Load(XmlElement elContract)
 		{
 			Contract contract = new Contract(elContract.GetAttribute("name"));
@@ -103,6 +112,28 @@ namespace SpaceAge
 				if (this.RewardCash < 1)
 				{
 					throw new Exception("Contract cash reward must be a positive amount.");
+				}
+			}
+			else if (rewardType == "items")
+			{
+				this.RewardItems = new ItemStacks();
+				foreach (XmlElement elItem in elContract.SelectNodes("itemstack"))
+				{
+					ItemType itemType = ItemType.All[elItem.GetAttribute("type")];
+					if (itemType == null)
+					{
+						throw new Exception("Unknown contract reward item: " + elItem.GetAttribute("type"));
+					}
+					int quantity = Convert.ToInt32(elItem.GetAttribute("quantity"));
+					if (quantity < 1)
+					{
+						throw new Exception("Contract reward item quantity must be positive.");
+					}
+					this.RewardItems.Add(new ItemStack(itemType, quantity));
+				}
+				if (this.RewardItems.Count == 0)
+				{
+					throw new Exception("Contract items reward requires at least one itemstack.");
 				}
 			}
 			else
@@ -158,6 +189,17 @@ namespace SpaceAge
 				elContract.SetAttribute("reward-type", "cash");
 				elContract.SetAttribute("reward", this.RewardCash.ToString());
 			}
+			else if (this.RewardItems != null && this.RewardItems.Count > 0)
+			{
+				elContract.SetAttribute("reward-type", "items");
+				foreach (ItemStack itemStack in this.RewardItems.Values)
+				{
+					XmlElement elItem = doc.CreateElement("itemstack");
+					elItem.SetAttribute("type", itemStack.ItemType.Name);
+					elItem.SetAttribute("quantity", itemStack.Quantity.ToString());
+					elContract.AppendChild(elItem);
+				}
+			}
 			else
 			{
 				elContract.SetAttribute("reward-type", "technology");
@@ -197,6 +239,13 @@ namespace SpaceAge
 			if (this.RewardCash > 0)
 			{
 				this.awardCash(week, winner);
+				this.issueCompletionPress(winner);
+				return;
+			}
+
+			if (this.RewardItems != null && this.RewardItems.Count > 0)
+			{
+				this.awardItems(week, winner);
 				this.issueCompletionPress(winner);
 				return;
 			}
@@ -336,6 +385,47 @@ namespace SpaceAge
 				string.Format("reward: {0} cash credited to bank (balance {1}).",
 					this.RewardCash,
 					winner.Bank.Balance.ToString("0")));
+			if (this.Location != null)
+			{
+				this.Location.EventReports.Add(
+					week,
+					string.Format("contract {0} completed by {1}.",
+						this.Name,
+						winner.ReportName));
+			}
+		}
+
+		private void awardItems(int week, Faction winner)
+		{
+			GiveModuleTrigger give = this.Trigger as GiveModuleTrigger;
+			ModuleStack rewardStack = this.findTechnologyRewardStack(give, winner);
+			if (rewardStack == null)
+			{
+				this.recordContractCompletion(
+					week,
+					winner,
+					"reward: items (no eligible stack to receive cargo).");
+				return;
+			}
+
+			foreach (ItemStack template in this.RewardItems.Values)
+			{
+				ItemStack grant = new ItemStack(template.ItemType, template.Quantity);
+				rewardStack.ItemStacks.Add(grant);
+				rewardStack.EventReports.Add(
+					week,
+					string.Format(
+						"received {0} {1} from contract {2} completion.",
+						grant.Quantity,
+						(grant.Quantity > 1) ? grant.ItemType.ReportNameMultiple : grant.ItemType.ReportName,
+						this.Name));
+			}
+
+			this.recordContractCompletion(
+				week,
+				winner,
+				string.Format("reward: items delivered to {0}.", rewardStack.ReportName));
+
 			if (this.Location != null)
 			{
 				this.Location.EventReports.Add(
@@ -503,12 +593,38 @@ namespace SpaceAge
 			{
 				lines.Add(string.Format("    Reward: {0} cash.", this.RewardCash));
 			}
+			else if (this.RewardItems != null && this.RewardItems.Count > 0)
+			{
+				lines.Add(string.Format("    Reward: {0}.", this.formatRewardItemsReport()));
+			}
 			else if (this.RewardTechnology != null)
 			{
 				lines.Add(string.Format("    Reward: {0} technology.",
 					this.RewardTechnology.ReportName));
 			}
+			else if (this.RewardItems != null && this.RewardItems.Count > 0)
+			{
+				lines.Add(string.Format("    Reward: {0}.", this.formatRewardItemsReport()));
+			}
 			return lines;
+		}
+
+		private string formatRewardItemsReport()
+		{
+			if (this.RewardItems == null || this.RewardItems.Count == 0)
+			{
+				return string.Empty;
+			}
+
+			List<string> parts = new List<string>();
+			foreach (ItemStack itemStack in this.RewardItems.Values)
+			{
+				string name = (itemStack.Quantity > 1)
+					? itemStack.ItemType.ReportNameMultiple
+					: itemStack.ItemType.ReportName;
+				parts.Add(string.Format("{0} {1}", itemStack.Quantity, name));
+			}
+			return string.Join(", ", parts.ToArray());
 		}
 	}
 }

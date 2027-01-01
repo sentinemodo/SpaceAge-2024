@@ -11,7 +11,7 @@
 param(
 	[Parameter(Mandatory = $true)][string]$Run,
 	[ValidateSet('test', 'campaign')][string]$Mode = 'campaign',
-	[int[]]$ExcludeFaction = @(2, 3),
+	[int[]]$ExcludeFaction,
 	[int]$FromFaction = 2,
 	[int]$ToFaction = 11,
 	[switch]$DryRun,
@@ -25,6 +25,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '_common.ps1')
+if (-not $PSBoundParameters.ContainsKey('ExcludeFaction')) {
+	$ExcludeFaction = @($script:HumanLedFactionIds)
+}
 Initialize-PlayRunLog -RunId $Run -LogFileName $LogFileName
 
 $factionIds = Get-ContractorFactionIds -RunId $Run -ExcludeFaction $ExcludeFaction -FromFaction $FromFaction -ToFaction $ToFaction

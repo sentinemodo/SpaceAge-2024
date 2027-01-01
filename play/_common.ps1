@@ -4,6 +4,8 @@ $ErrorActionPreference = 'Stop'
 $script:RepoRoot = Split-Path -Parent $PSScriptRoot
 $script:Encoding1251 = [System.Text.Encoding]::GetEncoding(1251)
 $script:PlayerFactionIds = 2..11
+# PBEM human seats — excluded from AI draft/story/ingest pipelines unless overridden.
+$script:HumanLedFactionIds = @(2, 3, 4, 5)
 
 # Default inference: Ollama in Docker on localhost:11434 (container name "ollama").
 $script:DefaultOllamaHost = 'http://127.0.0.1:11434'
@@ -580,7 +582,7 @@ function Write-PlayRunLog {
 function Get-ContractorFactionIds {
 	param(
 		[Parameter(Mandatory = $true)][string]$RunId,
-		[int[]]$ExcludeFaction = @(2, 3),
+		[int[]]$ExcludeFaction = $script:HumanLedFactionIds,
 		[int]$FromFaction = 2,
 		[int]$ToFaction = 11
 	)
@@ -591,6 +593,7 @@ function Get-ContractorFactionIds {
 		$persona = Join-Path (Join-Path $paths.FactionsDir (Get-FactionFolderName -Id $id)) 'persona.md'
 		if (-not (Test-Path -LiteralPath $persona)) { continue }
 		$text = Get-Content -LiteralPath $persona -Raw -Encoding UTF8
+		if ($text -match '(?m)^##\s*Operator:\s*human\s*$') { continue }
 		if ($text -match '(?m)^##\s*Preference:\s*contractor\s*$') {
 			$ids.Add($id)
 		}
@@ -601,7 +604,7 @@ function Get-ContractorFactionIds {
 function Get-EconomicFactionIds {
 	param(
 		[Parameter(Mandatory = $true)][string]$RunId,
-		[int[]]$ExcludeFaction = @(2, 3),
+		[int[]]$ExcludeFaction = $script:HumanLedFactionIds,
 		[int]$FromFaction = 2,
 		[int]$ToFaction = 11
 	)
@@ -612,6 +615,7 @@ function Get-EconomicFactionIds {
 		$persona = Join-Path (Join-Path $paths.FactionsDir (Get-FactionFolderName -Id $id)) 'persona.md'
 		if (-not (Test-Path -LiteralPath $persona)) { continue }
 		$text = Get-Content -LiteralPath $persona -Raw -Encoding UTF8
+		if ($text -match '(?m)^##\s*Operator:\s*human\s*$') { continue }
 		if ($text -match '(?m)^##\s*Preference:\s*economic\s*$') {
 			$ids.Add($id)
 		}
@@ -622,7 +626,7 @@ function Get-EconomicFactionIds {
 function Get-MilitaryFactionIds {
 	param(
 		[Parameter(Mandatory = $true)][string]$RunId,
-		[int[]]$ExcludeFaction = @(2, 3),
+		[int[]]$ExcludeFaction = $script:HumanLedFactionIds,
 		[int]$FromFaction = 2,
 		[int]$ToFaction = 11
 	)
@@ -633,6 +637,7 @@ function Get-MilitaryFactionIds {
 		$persona = Join-Path (Join-Path $paths.FactionsDir (Get-FactionFolderName -Id $id)) 'persona.md'
 		if (-not (Test-Path -LiteralPath $persona)) { continue }
 		$text = Get-Content -LiteralPath $persona -Raw -Encoding UTF8
+		if ($text -match '(?m)^##\s*Operator:\s*human\s*$') { continue }
 		if ($text -match '(?m)^##\s*Preference:\s*military\s*$') {
 			$ids.Add($id)
 		}

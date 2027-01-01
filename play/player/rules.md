@@ -497,7 +497,9 @@ Immobile stacks cannot capture. Execute reports `CAPTURE failed. Immobile units 
 
 **Syntax:**
 
-- `CONTRACT <location> GIVE <quantity> <module-id> TO <stack-id> REWARD <technology-id> [TITLE "<title>"] [FLAVOUR|FLAVOR "<text>"]`
+- `CONTRACT [<contract-id>] <location> GIVE <quantity> <module-id> TO <stack-id> REWARD <technology-id|stack-id> [technology|unit] [TITLE "<title>"] [FLAVOUR|FLAVOR "<text>"]` — optional leading `CTnnnn` id; **unit** reward transfers the named escrow stack.
+- `CONTRACT [<contract-id>] <location> GIVE … REWARD items <quantity> <item-id> [<quantity> <item-id> …] [TITLE …]` — **items** reward adds catalog item stacks onto the **delivering modulestack** (same stack as a technology copy would target: last giver stack, else a winner stack at the contract region).
+- `CONTRACT [<contract-id>] <location> DESTROY <stack-id> REWARD <amount> cash [TITLE "<title>"] [FLAVOUR|FLAVOR "<text>"]` — fauna or hostile stack cull (`destroy-stack` trigger).
 - `CONTRACT <location> PRESENCE REWARD <technology-id> [TITLE "<title>"] [FLAVOUR|FLAVOR "<text>"]` — first player Interest with a stack in that region **or** the parent planet/moon orbit wins (live trigger `region-presence`).
 - `CONTRACT <location> RESEARCH <stack-id> [POINTS <n>] REWARD <stack-id> UNIT [TITLE "<title>"] [FLAVOUR|FLAVOR "<text>"]`
 - `CONTRACT <contract-id> WITHDRAW`
